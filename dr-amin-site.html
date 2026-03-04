@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dr. Muhammad Amin Sadiq Murad</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#c9973a;--gold2:#e8c06a;--gold3:#f5d88a;
+  --dark:#07050200;--ink:#0d0a06;
+  --cream:#f8f3ea;--paper:#f0e8d8;
+  --text:#2a1f0e;--muted:#7a6040;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);font-family:'EB Garamond',serif;overflow-x:hidden;}
+
+/* ═══════════════════════════════════════
+   LAMP PAGE
+═══════════════════════════════════════ */
+#lamp-page{
+  position:fixed;inset:0;
+  background:#060402;
+  z-index:1000;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  transition:opacity 0.8s ease;
+}
+#lamp-page.fade-out{opacity:0;pointer-events:none;}
+
+/* wall */
+#wall{
+  position:absolute;inset:0;bottom:36%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(30,18,8,0) 0%,rgba(5,3,1,0.97) 70%);
+  transition:background 1.2s ease;
+}
+#wall.on{
+  background:radial-gradient(ellipse at 50% 0%,rgba(160,95,30,0.15) 0%,rgba(5,3,1,0.92) 60%);
+}
+
+/* light cone */
+#light-cone{
+  position:absolute;top:0;left:50%;
+  transform:translateX(-50%);
+  width:0;height:0;
+  border-left:280px solid transparent;
+  border-right:280px solid transparent;
+  border-top:580px solid rgba(245,201,100,0);
+  transition:border-top-color 1.3s ease;
+  filter:blur(22px);pointer-events:none;z-index:1;
+}
+#light-cone.on{border-top-color:rgba(245,201,100,0.11);}
+
+#lamp-glow{
+  position:absolute;top:-100px;left:50%;
+  transform:translateX(-50%);
+  width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,201,100,0) 0%,rgba(0,0,0,0) 100%);
+  transition:background 1.3s ease;pointer-events:none;z-index:0;
+}
+#lamp-glow.on{
+  background:radial-gradient(circle,rgba(245,201,100,0.16) 0%,rgba(220,160,60,0.05) 50%,rgba(0,0,0,0) 70%);
+}
+
+/* lamp svg */
+#lamp-wrap{
+  position:absolute;top:-14px;left:50%;
+  transform:translateX(-50%);
+  z-index:10;cursor:pointer;user-select:none;
+}
+#lamp-bulb{fill:#1e1208;transition:fill 0.4s,filter 0.4s;}
+#lamp-bulb.on{fill:#fffae8;filter:drop-shadow(0 0 14px #f5c97a) drop-shadow(0 0 35px #e8a84c);}
+
+/* cord */
+#cord{
+  position:absolute;top:148px;left:50%;
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;z-index:11;
+}
+#cord-line{width:2px;height:40px;background:linear-gradient(to bottom,#7a5a2a,#c0903a);border-radius:1px;transition:height .15s;}
+#cord-ball{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0c070,#7a5020);box-shadow:0 2px 4px rgba(0,0,0,.5);margin-top:2px;transition:transform .15s;}
+#cord:hover #cord-ball{transform:scale(1.2);}
+#cord:active #cord-line{height:54px;}
+
+#pull-hint{
+  position:absolute;top:212px;left:50%;
+  transform:translateX(-50%);
+  color:rgba(180,130,60,0.5);
+  font-family:'Cormorant Garamond',serif;
+  font-size:12px;letter-spacing:4px;text-transform:uppercase;
+  white-space:nowrap;z-index:12;
+  animation:pulseH 2.5s ease-in-out infinite;
+}
+@keyframes pulseH{0%,100%{opacity:.35;}50%{opacity:.85;}}
+#pull-hint.hidden{opacity:0!important;animation:none;}
+
+/* desk */
+#desk{
+  position:absolute;bottom:0;left:0;right:0;height:36%;
+  background:linear-gradient(to bottom,#180e08,#100806);
+  border-top:2px solid #2a1608;z-index:2;
+}
+#desk::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,transparent,#3a1e0c,#622e12,#3a1e0c,transparent);}
+#lamp-pole{position:absolute;bottom:36%;left:50%;transform:translateX(-50%);width:6px;height:195px;background:linear-gradient(to right,#221208,#50301a,#221208);border-radius:3px;z-index:3;}
+#lamp-base{position:absolute;bottom:calc(36% - 13px);left:50%;transform:translateX(-50%);width:68px;height:13px;background:linear-gradient(to bottom,#402210,#22100600);border-radius:5px 5px 2px 2px;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.6);}
+
+/* dust */
+#dust-canvas{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.5s;}
+#dust-canvas.on{opacity:1;}
+
+/* ── LOGIN BOX ── */
+#login-wrap{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-45%);
+  z-index:20;width:350px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.9s ease 0.5s;
+}
+#login-wrap.visible{opacity:1;pointer-events:all;}
+
+#login-box{
+  background:rgba(14,8,3,0.85);
+  border:1px solid rgba(180,120,40,0.22);
+  border-radius:4px;
+  padding:42px 40px 38px;
+  box-shadow:0 0 70px rgba(200,140,50,0.07),0 30px 70px rgba(0,0,0,.75),inset 0 1px 0 rgba(245,201,100,0.09);
+  backdrop-filter:blur(10px);
+}
+#login-box h1{
+  font-family:'Playfair Display',serif;
+  font-size:24px;font-weight:400;
+  color:#e0b860;text-align:center;
+  margin-bottom:5px;letter-spacing:1px;
+}
+#login-box .sub{
+  text-align:center;color:rgba(190,145,60,0.45);
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:30px;
+}
+.field{margin-bottom:17px;}
+.field label{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(190,145,60,0.55);margin-bottom:7px;}
+.field input{
+  width:100%;background:rgba(255,255,255,0.035);
+  border:1px solid rgba(170,120,40,0.18);border-radius:3px;
+  padding:12px 14px;color:#ecd888;
+  font-family:'Cormorant Garamond',serif;font-size:16px;
+  outline:none;transition:border-color .3s,background .3s,box-shadow .3s;
+}
+.field input::placeholder{color:rgba(170,120,40,0.22);}
+.field input:focus{border-color:rgba(240,190,90,0.5);background:rgba(240,190,90,0.05);box-shadow:0 0 22px rgba(240,190,90,0.07);}
+#err-msg{color:#e06040;font-size:12px;text-align:center;min-height:16px;margin-bottom:6px;letter-spacing:1px;font-family:'Cormorant Garamond',serif;}
+#login-btn{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#b86c20,#d8982a,#b86c20);
+  background-size:200% 100%;border:none;border-radius:3px;
+  color:#160d02;font-family:'Playfair Display',serif;
+  font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  cursor:pointer;transition:background-position .4s,box-shadow .3s,transform .15s;
+  box-shadow:0 4px 22px rgba(190,130,40,0.22);
+}
+#login-btn:hover{background-position:100% 0;box-shadow:0 6px 30px rgba(190,130,40,0.42);transform:translateY(-1px);}
+#login-btn:active{transform:translateY(0);}
+
+/* ═══════════════════════════════════════
+   MAIN SITE
+═══════════════════════════════════════ */
+#site{
+  display:none;
+  background:var(--cream);
+  min-height:100vh;
+}
+#site.show{display:block;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  background:rgba(13,10,6,0.96);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(200,150,60,0.15);
+  z-index:500;padding:0 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:16px;color:var(--gold2);
+  letter-spacing:2px;font-style:italic;
+}
+.nav-links{display:flex;gap:36px;}
+.nav-links a{
+  color:rgba(200,160,80,0.6);
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;
+  text-decoration:none;transition:color .3s;
+}
+.nav-links a:hover{color:var(--gold2);}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  background:linear-gradient(165deg,#0d0a06 0%,#1a1006 40%,#0f0c08 100%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:80px 48px 48px;
+}
+.hero-bg-lines{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(45deg,transparent,transparent 60px,rgba(200,150,50,0.018) 60px,rgba(200,150,50,0.018) 61px),
+    repeating-linear-gradient(-45deg,transparent,transparent 60px,rgba(200,150,50,0.012) 60px,rgba(200,150,50,0.012) 61px);
+  pointer-events:none;
+}
+.hero-glow{
+  position:absolute;top:-200px;right:-200px;
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,150,50,0.07) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-content{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+  max-width:1100px;width:100%;position:relative;z-index:1;
+}
+.hero-text{animation:fadeUp .9s ease both;}
+.hero-eyebrow{
+  font-family:'Cormorant Garamond',serif;
+  font-size:12px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:12px;
+}
+.hero-eyebrow::before{content:'';width:30px;height:1px;background:var(--gold);}
+.hero-name{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,4vw,58px);
+  font-weight:700;color:#f0e0c0;
+  line-height:1.1;margin-bottom:14px;
+}
+.hero-name em{color:var(--gold2);font-style:italic;}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;color:rgba(200,165,90,0.7);
+  font-weight:300;letter-spacing:2px;margin-bottom:28px;
+}
+.hero-desc{
+  color:rgba(220,195,150,0.65);
+  font-size:17px;line-height:1.8;
+  max-width:480px;margin-bottom:38px;
+}
+.hero-badges{display:flex;flex-wrap:wrap;gap:10px;}
+.badge{
+  padding:6px 16px;
+  border:1px solid rgba(200,150,50,0.3);
+  border-radius:2px;
+  color:rgba(220,185,100,0.8);
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;letter-spacing:2px;
+  background:rgba(200,150,50,0.06);
+}
+
+/* Hero right — portrait card */
+.hero-card{
+  position:relative;animation:fadeUp .9s ease 0.2s both;
+}
+.portrait-frame{
+  width:100%;aspect-ratio:3/4;max-width:320px;margin:0 auto;
+  background:linear-gradient(145deg,#1e1208,#2a1a0a);
+  border:1px solid rgba(200,150,50,0.2);
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(200,150,50,0.08);
+}
+.portrait-frame::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(200,150,50,0.05),transparent 40%,rgba(0,0,0,0.4));
+}
+.portrait-initials{
+  font-family:'Playfair Display',serif;
+  font-size:80px;font-weight:700;
+  color:rgba(200,150,50,0.12);
+  position:relative;z-index:1;letter-spacing:-4px;
+}
+.portrait-label{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:24px 20px 20px;
+  background:linear-gradient(to top,rgba(10,6,2,0.9),transparent);
+  text-align:center;
+}
+.portrait-label strong{
+  font-family:'Playfair Display',serif;
+  font-size:15px;color:#e0c070;display:block;font-weight:400;
+}
+.portrait-label span{
+  font-size:12px;color:rgba(200,160,70,0.5);letter-spacing:2px;
+}
+.corner-dec{
+  position:absolute;width:20px;height:20px;
+  border-color:rgba(200,150,50,0.4);border-style:solid;
+}
+.corner-dec.tl{top:12px;left:12px;border-width:1px 0 0 1px;}
+.corner-dec.tr{top:12px;right:12px;border-width:1px 1px 0 0;}
+.corner-dec.bl{bottom:12px;left:12px;border-width:0 0 1px 1px;}
+.corner-dec.br{bottom:12px;right:12px;border-width:0 1px 1px 0;}
+
+/* SECTION BASE */
+section{padding:100px 48px;}
+.section-inner{max-width:1100px;margin:0 auto;}
+.section-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:11px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:12px;
+}
+.section-label::before{content:'';width:24px;height:1px;background:var(--gold);}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,3vw,40px);font-weight:400;
+  margin-bottom:50px;
+}
+
+/* TIMELINE */
+#story{background:var(--paper);}
+.timeline{position:relative;padding-left:40px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gold) 10%,var(--gold) 90%,transparent);}
+.tl-item{
+  position:relative;margin-bottom:44px;
+  animation:fadeUp .7s ease both;
+}
+.tl-dot{
+  position:absolute;left:-36px;top:4px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 3px rgba(200,150,50,0.15),0 0 0 6px rgba(200,150,50,0.06);
+}
+.tl-year{
+  font-family:'Playfair Display',serif;
+  font-size:13px;color:var(--gold);
+  letter-spacing:2px;margin-bottom:5px;font-weight:600;
+}
+.tl-event{
+  font-family:'Playfair Display',serif;
+  font-size:20px;color:var(--text);margin-bottom:6px;
+}
+.tl-desc{
+  font-family:'EB Garamond',serif;
+  font-size:16px;color:var(--muted);line-height:1.75;
+}
+
+/* ACHIEVEMENTS */
+#achievements{background:var(--ink);}
+#achievements .section-title{color:#f0e0c0;}
+#achievements .section-label{color:var(--gold);}
+.ach-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:24px;
+}
+.ach-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(200,150,50,0.15);
+  border-radius:3px;padding:32px 28px;
+  position:relative;overflow:hidden;
+  transition:border-color .3s,transform .3s,box-shadow .3s;
+  animation:fadeUp .7s ease both;
+}
+.ach-card:hover{
+  border-color:rgba(200,150,50,0.4);
+  transform:translateY(-4px);
+  box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 30px rgba(200,150,50,0.06);
+}
+.ach-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.ach-card:hover::before{opacity:1;}
+.ach-icon{font-size:32px;margin-bottom:16px;}
+.ach-title{
+  font-family:'Playfair Display',serif;
+  font-size:18px;color:#e8d090;margin-bottom:8px;font-weight:400;
+}
+.ach-desc{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;color:rgba(200,165,90,0.55);line-height:1.7;
+}
+
+/* QUOTE SECTION */
+#quote{
+  background:linear-gradient(135deg,#1a1006,#0d0a06);
+  text-align:center;padding:90px 48px;
+}
+.big-quote{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,3vw,36px);
+  font-style:italic;
+  color:rgba(240,210,130,0.85);
+  max-width:760px;margin:0 auto 20px;
+  line-height:1.6;
+}
+.big-quote::before{content:'\201C';font-size:80px;color:rgba(200,150,50,0.15);display:block;line-height:.5;margin-bottom:10px;}
+.quote-attr{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(200,150,50,0.4);
+}
+
+/* STATS */
+#stats{background:var(--paper);}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:2px;background:rgba(150,100,30,0.1);border:1px solid rgba(150,100,30,0.15);
+}
+.stat-box{
+  background:var(--paper);padding:40px 30px;text-align:center;
+  border:1px solid rgba(150,100,30,0.08);
+}
+.stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:52px;font-weight:700;
+  color:var(--gold);line-height:1;margin-bottom:8px;
+}
+.stat-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* FOOTER */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(200,150,50,0.1);
+  padding:50px 48px;
+  text-align:center;
+}
+.footer-name{
+  font-family:'Playfair Display',serif;
+  font-size:22px;color:var(--gold2);
+  font-weight:400;font-style:italic;margin-bottom:8px;
+}
+.footer-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(200,150,50,0.3);
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#0d0a06;}
+::-webkit-scrollbar-thumb{background:rgba(200,150,50,0.3);border-radius:3px;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero-content{grid-template-columns:1fr;gap:40px;}
+  .hero-card{display:none;}
+  nav{padding:0 20px;}.nav-links{gap:20px;}
+  section{padding:70px 24px;}
+  #hero{padding:80px 24px 48px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LAMP PAGE ═══════ -->
+<div id="lamp-page">
+  <div id="wall"></div>
+  <div id="lamp-glow"></div>
+  <div id="light-cone"></div>
+
+  <div id="lamp-wrap">
+    <svg width="120" height="150" viewBox="0 0 120 150" fill="none">
+      <polygon points="20,110 100,110 78,30 42,30" fill="url(#sg)" stroke="#5a3010" stroke-width="1.5"/>
+      <polygon points="26,106 94,106 74,36 46,36" fill="url(#si)" opacity="0.4"/>
+      <rect x="40" y="26" width="40" height="8" rx="3" fill="url(#rg1)"/>
+      <rect x="18" y="108" width="84" height="7" rx="3" fill="url(#rg2)"/>
+      <ellipse id="lamp-bulb" cx="60" cy="120" rx="10" ry="13"/>
+      <defs>
+        <linearGradient id="sg" x1="20" y1="0" x2="100" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#35180a"/>
+          <stop offset="35%" stop-color="#703510"/>
+          <stop offset="60%" stop-color="#8a4518"/>
+          <stop offset="100%" stop-color="#35180a"/>
+        </linearGradient>
+        <linearGradient id="si" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(255,200,100,0)"/>
+          <stop offset="45%" stop-color="rgba(255,200,100,0.1)"/>
+          <stop offset="100%" stop-color="rgba(255,200,100,0)"/>
+        </linearGradient>
+        <linearGradient id="rg1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7a4018"/><stop offset="100%" stop-color="#401a08"/>
+        </linearGradient>
+        <linearGradient id="rg2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#602810"/><stop offset="100%" stop-color="#301408"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <div id="cord"><div id="cord-line"></div><div id="cord-ball"></div></div>
+  <div id="pull-hint">Pull to turn on</div>
+  <div id="lamp-pole"></div>
+  <div id="lamp-base"></div>
+  <canvas id="dust-canvas"></canvas>
+
+  <!-- LOGIN -->
+  <div id="login-wrap">
+    <div id="login-box">
+      <h1>Welcome</h1>
+      <p class="sub">Enter to proceed</p>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="uname" placeholder="username" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="pw" placeholder="••••••••"/>
+      </div>
+      <div id="err-msg"></div>
+      <button id="login-btn" onclick="doLogin()">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MAIN SITE ═══════ -->
+<div id="site">
+
+  <nav>
+    <div class="nav-logo">Dr. Amin Murad</div>
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#story">Story</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#stats">Facts</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-lines"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-eyebrow">Academic Profile</div>
+        <h1 class="hero-name">Dr. <em>Muhammad Amin</em><br>Sadiq Murad</h1>
+        <p class="hero-title">Ph.D · Assistant Professor · Scientist</p>
+        <p class="hero-desc">
+          A man of extraordinary resilience — born in Sarsink, he rose from hardship to become
+          one of the world's top 2% scientists, recognised by Stanford University's global list.
+        </p>
+        <div class="hero-badges">
+          <span class="badge">Salahadin University</span>
+          <span class="badge">Swansea University</span>
+          <span class="badge">Stanford Top 2%</span>
+          <span class="badge">ScholarGPS</span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="portrait-frame">
+          <div class="portrait-initials">MA</div>
+          <div class="corner-dec tl"></div>
+          <div class="corner-dec tr"></div>
+          <div class="corner-dec bl"></div>
+          <div class="corner-dec br"></div>
+          <div class="portrait-label">
+            <strong>Dr. Muhammad Amin Sadiq Murad</strong>
+            <span>Born · Sarsink · 1986</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY / TIMELINE -->
+  <section id="story">
+    <div class="section-inner">
+      <div class="section-label">His Journey</div>
+      <h2 class="section-title">A Life of Determination</h2>
+      <div class="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-year">10 · June · 1986</div>
+          <div class="tl-event">Born in Sarsink</div>
+          <div class="tl-desc">Muhammad Amin Sadiq Murad came into the world in the town of Sarsink, carrying within him a quiet and burning desire to learn.</div>
+        </div>
+
+        <div class="tl-item" style="animation-delay:.1s">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2002</div>
+          <div class="tl-event">The Weight of Loss</div>
+          <div class="tl-desc">His father passed away, leaving young Amin — still a teenager — to become the man of the household. He shouldered the responsibility with quiet courage, working to support his family while never letting go of his dream to become a doctor.</div>
+        </div>
+
+        <div class="tl-item" style="animation-delay:.2s">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2009</div>
+          <div class="tl-event">1st in Department — Salahadin University</div>
+          <div class="tl-desc">Against all odds, he graduated ranked 1st in the Department of Science at Salahadin University in Erbil — a testament to years of sacrifice, dedication, and unbreakable focus.</div>
+        </div>
+
+        <div class="tl-item" style="animation-delay:.3s">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2014</div>
+          <div class="tl-event">Master's Degree — Swansea University, UK</div>
+          <div class="tl-desc">He earned his MCS (Master of Computer Science) from Swansea University in Wales, United Kingdom — taking his education to the international stage.</div>
+        </div>
+
+        <div class="tl-item" style="animation-delay:.4s">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2023</div>
+          <div class="tl-event">Doctor & Assistant Professor</div>
+          <div class="tl-desc">The dream that carried him through loss and hardship was finally realised. Dr. Muhammad Amin Sadiq Murad officially earned his Ph.D and was appointed as an Assistant Professor — the title he had worked his whole life to achieve.</div>
+        </div>
+
+        <div class="tl-item" style="animation-delay:.5s">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2025</div>
+          <div class="tl-event">Top 2% Scientists Worldwide — Stanford University</div>
+          <div class="tl-desc">He was listed among the top 2% of scientists in the world in the prestigious Stanford University / ScholarGPS global ranking — joining an elite group of researchers recognised for their global scientific impact.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section id="achievements">
+    <div class="section-inner">
+      <div class="section-label">Honours & Recognition</div>
+      <h2 class="section-title" style="color:#f0e0c0;">Distinguished Achievements</h2>
+      <div class="ach-grid">
+        <div class="ach-card">
+          <div class="ach-icon">🏆</div>
+          <div class="ach-title">1st in Department</div>
+          <div class="ach-desc">Graduated top of his class in the Department of Science, Salahadin University, 2009.</div>
+        </div>
+        <div class="ach-card" style="animation-delay:.1s">
+          <div class="ach-icon">🎓</div>
+          <div class="ach-title">MCS — Swansea University</div>
+          <div class="ach-desc">Master of Computer Science from Swansea University, Wales, United Kingdom, 2014.</div>
+        </div>
+        <div class="ach-card" style="animation-delay:.2s">
+          <div class="ach-icon">📜</div>
+          <div class="ach-title">Ph.D & Assistant Professor</div>
+          <div class="ach-desc">Earned doctoral degree and appointed as Assistant Professor in 2023, fulfilling a lifelong dream.</div>
+        </div>
+        <div class="ach-card" style="animation-delay:.3s">
+          <div class="ach-icon">🌍</div>
+          <div class="ach-title">Stanford Top 2% Scientists</div>
+          <div class="ach-desc">Listed among the world's top 2% scientists by Stanford University & ScholarGPS global ranking, 2025.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <div id="quote">
+    <p class="big-quote">From the streets of Sarsink to the halls of global science — his story is proof that loss can become the foundation of greatness.</p>
+    <p class="quote-attr">— The story of Dr. Muhammad Amin Sadiq Murad</p>
+  </div>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="section-inner">
+      <div class="section-label">By The Numbers</div>
+      <h2 class="section-title">A Life in Figures</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num">1st</div>
+          <div class="stat-label">In Department 2009</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2%</div>
+          <div class="stat-label">Top Scientists Worldwide</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2</div>
+          <div class="stat-label">International Degrees</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">20+</div>
+          <div class="stat-label">Years of Dedication</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-name">Dr. Muhammad Amin Sadiq Murad</div>
+    <div class="footer-sub">Ph.D · Assistant Professor · Top 2% Scientist · Stanford Recognition 2025</div>
+  </footer>
+
+</div><!-- end #site -->
+
+<script>
+// ─── LAMP LOGIC ───
+let lampOn = false;
+const lampPage = document.getElementById('lamp-page');
+const bulb = document.getElementById('lamp-bulb');
+const cone = document.getElementById('light-cone');
+const glow = document.getElementById('lamp-glow');
+const wall = document.getElementById('wall');
+const dustC = document.getElementById('dust-canvas');
+const loginWrap = document.getElementById('login-wrap');
+const hint = document.getElementById('pull-hint');
+const dctx = dustC.getContext('2d');
+let particles = [];
+
+function resizeDust(){dustC.width=window.innerWidth;dustC.height=window.innerHeight;}
+resizeDust();
+window.addEventListener('resize',resizeDust);
+
+function initDust(){
+  particles=[];
+  for(let i=0;i<60;i++) particles.push({
+    x:Math.random()*window.innerWidth,
+    y:Math.random()*window.innerHeight*.55,
+    r:Math.random()*1.6+.3,
+    vx:(Math.random()-.5)*.28,vy:Math.random()*.14-.04,
+    alpha:Math.random()*.35+.08,flicker:Math.random()*.018
+  });
+}
+initDust();
+
+function animDust(){
+  dctx.clearRect(0,0,dustC.width,dustC.height);
+  if(lampOn){
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      p.alpha+=(Math.random()-.5)*p.flicker;
+      p.alpha=Math.max(.04,Math.min(.5,p.alpha));
+      if(p.x<0)p.x=window.innerWidth;
+      if(p.x>window.innerWidth)p.x=0;
+      if(p.y<0)p.y=window.innerHeight*.55;
+      if(p.y>window.innerHeight*.6)p.y=0;
+      dctx.beginPath();dctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      dctx.fillStyle=`rgba(245,201,100,${p.alpha})`;dctx.fill();
+    });
+  }
+  requestAnimationFrame(animDust);
+}
+animDust();
+
+function turnOn(){
+  lampOn=true;
+  bulb.classList.add('on');cone.classList.add('on');
+  glow.classList.add('on');wall.classList.add('on');
+  dustC.classList.add('on');hint.classList.add('hidden');
+  let f=0;
+  const fl=setInterval(()=>{
+    bulb.style.fill=f%2===0?'#fffae8':'#904a10';f++;
+    if(f>5){clearInterval(fl);bulb.style.fill='';
+      setTimeout(()=>loginWrap.classList.add('visible'),350);}
+  },80);
+}
+function turnOff(){
+  lampOn=false;
+  bulb.classList.remove('on');cone.classList.remove('on');
+  glow.classList.remove('on');wall.classList.remove('on');
+  dustC.classList.remove('on');loginWrap.classList.remove('visible');
+  hint.classList.remove('hidden');
+}
+
+document.getElementById('cord').addEventListener('click',()=>lampOn?turnOff():turnOn());
+document.getElementById('lamp-wrap').addEventListener('click',()=>lampOn?turnOff():turnOn());
+
+// ─── LOGIN ───
+function doLogin(){
+  const u=document.getElementById('uname').value.trim();
+  const p=document.getElementById('pw').value.trim();
+  const err=document.getElementById('err-msg');
+  if(!u||!p){err.textContent='Please fill in both fields.';return;}
+  err.textContent='';
+  // Any credentials work — this is a demo
+  lampPage.classList.add('fade-out');
+  setTimeout(()=>{
+    lampPage.style.display='none';
+    document.getElementById('site').classList.add('show');
+    document.body.style.background=getComputedStyle(document.documentElement).getPropertyValue('--cream');
+  },800);
+}
+
+// Enter key
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>
